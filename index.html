@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>臓腑奥義 — ZŌFU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#100e0b; --bg2:#1a1712;
+  --paper:#f3ecdc; --ink:#241f18;
+  --gold:#c9a227; --gold-soft:#e3c869;
+  --red:#b3362a;
+  --moku:#4da57c;  /* 木 肝 */
+  --ka:#d8574a;    /* 火 心 */
+  --do:#d3a44e;    /* 土 脾 */
+  --kin:#cdc7b6;   /* 金 肺 */
+  --sui:#6d83d4;   /* 水 腎 */
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 720px at 50% -12%, #2a241a 0%, transparent 60%),
+    radial-gradient(900px 600px at 50% 112%, #1c1610 0%, transparent 55%),
+    var(--bg);
+  color:var(--paper);
+  font-family:"Zen Kaku Gothic New",sans-serif;
+  overflow:hidden; user-select:none;
+}
+.serif{font-family:"Shippori Mincho",serif}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.screen.active{display:flex}
+
+/* decorative frame */
+.frame::before{content:"";position:fixed;inset:10px;border:1px solid rgba(201,162,39,.28);pointer-events:none;border-radius:4px;z-index:1}
+.frame::after{content:"";position:fixed;inset:14px;border:1px solid rgba(201,162,39,.12);pointer-events:none;border-radius:2px;z-index:1}
+
+/* ===== TITLE ===== */
+#title .logo-wrap{display:flex;align-items:center;gap:28px;margin-bottom:6px}
+#title .logo{
+  writing-mode:vertical-rl;font-family:"Shippori Mincho",serif;font-weight:800;
+  font-size:clamp(52px,11vmin,92px);letter-spacing:.16em;line-height:1;
+  background:linear-gradient(180deg,#f6eed8 0%,var(--gold-soft) 55%,#9a7a1c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(201,162,39,.25));
+}
+#title .seal{
+  width:74px;height:74px;border-radius:8px;border:2px solid var(--red);
+  display:flex;align-items:center;justify-content:center;color:var(--red);
+  font-family:"Shippori Mincho",serif;font-weight:800;font-size:30px;
+  background:rgba(179,54,42,.07);transform:rotate(-3deg);
+  box-shadow:0 0 0 4px rgba(179,54,42,.06) inset;
+}
+#title .sub{font-size:11px;letter-spacing:.5em;color:rgba(243,236,220,.5);margin:14px 0 2px;text-align:center}
+#title .tag{font-size:13px;color:rgba(243,236,220,.62);text-align:center;margin-bottom:26px}
+.best-pill{font-size:12px;color:var(--gold-soft);border:1px solid rgba(201,162,39,.4);border-radius:999px;padding:6px 16px;margin-bottom:24px;letter-spacing:.08em}
+.best-pill b{font-family:"Shippori Mincho",serif;font-size:15px}
+
+.mode-row{display:flex;gap:10px;margin-bottom:8px}
+.mode-btn{
+  font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:700;
+  color:rgba(243,236,220,.55);background:rgba(243,236,220,.04);
+  border:1px solid rgba(243,236,220,.16);border-radius:10px;padding:9px 16px;cursor:pointer;
+  transition:.18s;
+}
+.mode-btn .en{display:block;font-size:9px;letter-spacing:.25em;opacity:.6;margin-top:2px}
+.mode-btn.on{color:var(--ink);background:linear-gradient(180deg,var(--gold-soft),var(--gold));border-color:var(--gold-soft);box-shadow:0 6px 18px rgba(201,162,39,.25)}
+.mode-cap{font-size:11px;color:rgba(243,236,220,.4);margin:14px 0 22px;height:14px}
+
+.btn-primary{
+  font-family:"Shippori Mincho",serif;font-weight:700;font-size:21px;letter-spacing:.14em;
+  color:var(--ink);background:linear-gradient(180deg,#f6eed8,var(--gold-soft) 60%,var(--gold));
+  border:none;border-radius:12px;padding:15px 56px;cursor:pointer;
+  box-shadow:0 10px 28px rgba(201,162,39,.3);transition:transform .12s,box-shadow .12s;
+}
+.btn-primary:active{transform:translateY(2px);box-shadow:0 4px 14px rgba(201,162,39,.25)}
+.text-link{margin-top:18px;background:none;border:none;color:rgba(243,236,220,.5);font-size:12px;letter-spacing:.18em;cursor:pointer;font-family:inherit}
+.text-link:hover{color:var(--gold-soft)}
+
+/* ===== GAME HUD ===== */
+#game{justify-content:flex-start;padding-top:0}
+.hud{width:100%;max-width:560px;display:flex;align-items:flex-start;justify-content:space-between;padding:30px 6px 8px}
+.hud .lab{font-size:9px;letter-spacing:.34em;color:rgba(243,236,220,.42)}
+.score{font-family:"Shippori Mincho",serif;font-size:30px;font-weight:700;color:var(--gold-soft);line-height:1.05;font-variant-numeric:tabular-nums}
+.hearts{font-size:20px;letter-spacing:3px;line-height:1.3}
+.hearts .lost{opacity:.18}
+.combo-box{text-align:right;min-width:92px}
+.combo{font-family:"Shippori Mincho",serif;font-size:26px;font-weight:700;color:var(--paper);line-height:1.05}
+.combo .ren{font-size:12px;color:rgba(243,236,220,.5);margin-left:1px}
+.combo.hot{color:var(--ka);text-shadow:0 0 14px rgba(216,87,74,.6)}
+@keyframes comboPop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+.combo.pop{animation:comboPop .22s ease-out}
+.lvl-pill{font-size:10px;color:var(--gold-soft);letter-spacing:.12em;margin-top:3px}
+
+/* timer bar */
+.timer-wrap{width:100%;max-width:560px;height:4px;background:rgba(243,236,220,.08);border-radius:99px;overflow:hidden;margin:2px 0 4px}
+.timer-bar{height:100%;width:100%;background:linear-gradient(90deg,var(--moku),var(--do),var(--ka));border-radius:99px;transform-origin:left;transition:background .3s}
+.timer-bar.danger{background:var(--red)}
+
+/* prompt card */
+.stage{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:6px 2px 14px}
+.qkind{text-align:center;font-size:11px;letter-spacing:.3em;color:rgba(243,236,220,.45)}
+.card{
+  position:relative;background:linear-gradient(165deg,#f7f1e2,#ece2cc);
+  color:var(--ink);border-radius:16px;padding:30px 26px;text-align:center;
+  box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(201,162,39,.4) inset;
+  min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+}
+.card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(36,31,24,.16);border-radius:10px;pointer-events:none}
+.card .corner{position:absolute;font-family:"Shippori Mincho",serif;font-size:13px;color:rgba(36,31,24,.32);letter-spacing:.1em}
+.card .corner.tl{top:11px;left:14px}.card .corner.br{bottom:11px;right:14px}
+.card .organ-big{font-family:"Shippori Mincho",serif;font-size:54px;font-weight:800;line-height:1}
+.card .organ-read{font-size:12px;letter-spacing:.3em;color:rgba(36,31,24,.5)}
+.card .fn-text{font-family:"Shippori Mincho",serif;font-size:25px;font-weight:700;line-height:1.5}
+.card .ask{font-size:13px;color:rgba(36,31,24,.55);margin-top:2px;letter-spacing:.06em}
+.card{will-change:transform;transform-origin:center}
+/* 札がめくれる演出：端で内容を差し替える連続フリップ */
+@keyframes flipOut{from{transform:perspective(1100px) rotateY(0) scale(1)}to{transform:perspective(1100px) rotateY(89deg) scale(.95)}}
+@keyframes flipIn{from{transform:perspective(1100px) rotateY(-89deg) scale(.95)}40%{}to{transform:perspective(1100px) rotateY(0) scale(1)}}
+.card.flip-out{animation:flipOut .2s ease-in forwards}
+.card.flip-in{animation:flipIn .36s cubic-bezier(.2,.8,.3,1.08)}
+/* 着札時の光沢スイープ */
+.card::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.6) 49%,transparent 64%);
+  background-size:260% 100%;background-position:150% 0}
+.card.flip-in::after{animation:sheen .6s ease-out}
+@keyframes sheen{0%{opacity:0;background-position:150% 0}28%{opacity:.95}100%{opacity:0;background-position:-50% 0}}
+.card.glow{box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(201,162,39,.55) inset,0 0 36px 5px rgba(201,162,39,.5)}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-11px) rotate(-1.2deg)}30%{transform:translateX(10px) rotate(1.2deg)}45%{transform:translateX(-8px)}60%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.card.wrong{animation:shake .42s}
+
+/* choices */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{
+  font-family:"Zen Kaku Gothic New",sans-serif;font-size:16px;font-weight:700;color:var(--paper);
+  background:rgba(243,236,220,.045);border:1px solid rgba(243,236,220,.18);border-radius:12px;
+  padding:15px 12px;cursor:pointer;transition:.13s;min-height:54px;line-height:1.35;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.choice:hover{border-color:rgba(201,162,39,.5);background:rgba(243,236,220,.07);transform:translateY(-2px)}
+.choice:active{transform:scale(.96)}
+.choice .el{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 6px currentColor}
+@keyframes choiceIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.choice.enter{animation:choiceIn .32s cubic-bezier(.2,.8,.3,1.05) both}
+.choices .choice:nth-child(1){animation-delay:.02s}
+.choices .choice:nth-child(2){animation-delay:.09s}
+.choices .choice:nth-child(3){animation-delay:.16s}
+.choices .choice:nth-child(4){animation-delay:.23s}
+@keyframes correctPulse{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.choice.correct{background:rgba(77,165,124,.22);border-color:var(--moku);color:#cdeede;animation:correctPulse .5s;box-shadow:0 0 24px rgba(77,165,124,.5)}
+.choice.bad{background:rgba(179,54,42,.2);border-color:var(--red);color:#f2c9c4;animation:shake .4s}
+.choice.dim{opacity:.3}
+.choices.lock .choice{pointer-events:none}
+.choices.lock .choice:hover{transform:none}
+
+/* reveal banner */
+.reveal{
+  width:100%;max-width:560px;min-height:64px;background:rgba(243,236,220,.05);
+  border:1px solid rgba(201,162,39,.28);border-radius:12px;padding:12px 16px;margin-top:2px;
+  opacity:0;transform:translateY(8px);transition:.25s;font-size:13.5px;line-height:1.55;color:rgba(243,236,220,.85);
+}
+.reveal.show{opacity:1;transform:none}
+.reveal b{color:var(--gold-soft);font-family:"Shippori Mincho",serif}
+.reveal .verdict{font-family:"Shippori Mincho",serif;font-weight:700;font-size:15px;margin-right:8px}
+.reveal .verdict.ok{color:var(--moku)}.reveal .verdict.ng{color:var(--red)}
+
+/* floating score pop */
+.pop-score{position:fixed;font-family:"Shippori Mincho",serif;font-weight:800;font-size:30px;color:var(--gold-soft);pointer-events:none;z-index:5;text-shadow:0 2px 14px rgba(201,162,39,.5)}
+@keyframes floatUp{0%{opacity:0;transform:translateY(8px) scale(.8)}25%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+.pop-score.go{animation:floatUp 1s ease-out forwards}
+.pop-score.big{font-size:42px}
+
+/* ===== FX OVERLAYS ===== */
+#comboGlow{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;box-shadow:inset 0 0 140px 10px rgba(216,87,74,.5);transition:opacity .4s}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0}
+#flash.go{animation:flashFade .55s ease-out}
+@keyframes flashFade{0%{opacity:.85}100%{opacity:0}}
+.particle{position:fixed;pointer-events:none;z-index:6;border-radius:50%;top:0;left:0;will-change:transform,opacity}
+#levelup{position:fixed;left:0;right:0;top:21%;text-align:center;pointer-events:none;z-index:7;opacity:0}
+#levelup .lu-main{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(42px,12vmin,78px);letter-spacing:.08em;
+  background:linear-gradient(180deg,#fff,var(--gold-soft) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 26px rgba(201,162,39,.55))}
+#levelup .lu-sub{font-family:"Shippori Mincho",serif;font-size:14px;letter-spacing:.6em;color:var(--gold-soft);margin-top:6px}
+#levelup .lu-line{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-soft),transparent);margin:12px auto 0}
+#levelup.go{animation:luShow 1.6s cubic-bezier(.2,.8,.3,1) forwards}
+#levelup.go .lu-line{animation:luLine 1.6s ease-out forwards}
+@keyframes luShow{0%{opacity:0;transform:scale(.72) translateY(10px)}14%{opacity:1;transform:scale(1.06) translateY(0)}28%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
+@keyframes luLine{0%{width:0}30%{width:180px}80%{width:180px}100%{width:0;opacity:0}}
+.hearts.shake{animation:shake .4s}
+
+/* ===== RESULT ===== */
+.res-card{width:100%;max-width:430px;background:linear-gradient(165deg,#1f1b14,#15120d);border:1px solid rgba(201,162,39,.3);border-radius:18px;padding:30px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.res-rank{font-family:"Shippori Mincho",serif;font-weight:800;font-size:84px;line-height:1;background:linear-gradient(180deg,#f6eed8,var(--gold-soft),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.res-title{font-family:"Shippori Mincho",serif;font-size:17px;letter-spacing:.2em;color:var(--paper);margin-top:4px}
+.res-score-label{font-size:9px;letter-spacing:.4em;color:rgba(243,236,220,.45);margin-top:18px}
+.res-score{font-family:"Shippori Mincho",serif;font-size:58px;font-weight:800;color:var(--gold-soft);line-height:1.05;font-variant-numeric:tabular-nums}
+.new-best{display:inline-block;font-size:11px;color:var(--ka);letter-spacing:.2em;margin-top:2px;animation:comboPop .4s}
+.res-stats{display:flex;justify-content:center;gap:22px;margin:20px 0 6px;flex-wrap:wrap}
+.res-stat .n{font-family:"Shippori Mincho",serif;font-size:24px;font-weight:700;color:var(--paper)}
+.res-stat .l{font-size:10px;letter-spacing:.2em;color:rgba(243,236,220,.45)}
+
+/* study modal */
+#study{justify-content:flex-start;padding-top:0}
+.study-head{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;padding:30px 4px 14px}
+.study-head .t{font-family:"Shippori Mincho",serif;font-size:22px;font-weight:700;letter-spacing:.12em}
+.study-scroll{width:100%;max-width:560px;overflow-y:auto;flex:1;padding-bottom:24px}
+.study-scroll::-webkit-scrollbar{width:5px}.study-scroll::-webkit-scrollbar-thumb{background:rgba(201,162,39,.3);border-radius:9px}
+.org-block{background:rgba(243,236,220,.04);border-radius:14px;padding:16px 18px;margin-bottom:12px;border-left:3px solid var(--gold)}
+.org-block .oh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.org-block .on{font-family:"Shippori Mincho",serif;font-size:30px;font-weight:800;line-height:1}
+.org-block .ord{font-size:11px;letter-spacing:.2em;color:rgba(243,236,220,.5)}
+.org-block .oe{margin-left:auto;font-size:11px;color:rgba(243,236,220,.5);border:1px solid rgba(243,236,220,.2);border-radius:99px;padding:3px 11px}
+.org-block ul{list-style:none}
+.org-block li{padding:7px 0;border-top:1px dashed rgba(243,236,220,.12);font-size:14px;line-height:1.5}
+.org-block li:first-child{border-top:none}
+.org-block li b{font-family:"Shippori Mincho",serif;color:var(--gold-soft);font-weight:700}
+.org-block li span{display:block;font-size:12px;color:rgba(243,236,220,.6);margin-top:2px}
+
+.icon-btn{background:rgba(243,236,220,.05);border:1px solid rgba(243,236,220,.18);color:var(--paper);border-radius:10px;padding:9px 16px;font-size:13px;cursor:pointer;font-family:inherit;letter-spacing:.1em}
+.icon-btn:hover{border-color:var(--gold-soft);color:var(--gold-soft)}
+.gap{height:14px}
+@media(max-width:380px){.card .fn-text{font-size:22px}.choice{font-size:14.5px}.card .organ-big{font-size:46px}}
+</style>
+</head>
+<body class="frame">
+
+<!-- ===== TITLE ===== -->
+<section class="screen active" id="title">
+  <div class="logo-wrap">
+    <div class="logo serif">臓腑奥義</div>
+    <div class="seal serif">気</div>
+  </div>
+  <div class="sub">Z &nbsp; Ō &nbsp; F &nbsp; U</div>
+  <div class="tag">五臓六腑の生理作用を、札で極める。</div>
+  <div class="best-pill">最高位 <b id="bestRank">—</b> ／ 最高得点 <b id="bestScore">0</b></div>
+
+  <div class="mode-row" id="modeRow">
+    <button class="mode-btn on" data-mode="zo">五臓<span class="en">5 ZŌ</span></button>
+    <button class="mode-btn" data-mode="fu">六腑<span class="en">6 FU</span></button>
+    <button class="mode-btn" data-mode="all">総覧<span class="en">ALL</span></button>
+  </div>
+  <div class="mode-cap" id="modeCap">肝・心・脾・肺・腎の生理作用</div>
+
+  <button class="btn-primary" id="startBtn">勝負する</button>
+  <button class="text-link" id="studyBtn">▸ 札を学ぶ（暗記モード）</button>
+</section>
+
+<!-- ===== GAME ===== -->
+<section class="screen" id="game">
+  <div class="hud">
+    <div>
+      <div class="lab">得点 SCORE</div>
+      <div class="score" id="score">0</div>
+      <div class="hearts" id="hearts">❤❤❤</div>
+    </div>
+    <div class="combo-box">
+      <div class="lab">連 COMBO</div>
+      <div class="combo" id="combo">0<span class="ren">連</span></div>
+      <div class="lvl-pill" id="lvlPill">第一段</div>
+    </div>
+  </div>
+  <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+
+  <div class="stage">
+    <div class="qkind" id="qkind"></div>
+    <div class="card" id="card"></div>
+    <div class="choices" id="choices"></div>
+    <div class="reveal" id="reveal"></div>
+  </div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section class="screen" id="result">
+  <div class="res-card">
+    <div class="res-rank serif" id="resRank">B</div>
+    <div class="res-title" id="resTitle">見習い鍼灸生</div>
+    <div class="res-score-label">FINAL SCORE</div>
+    <div class="res-score" id="resScore">0</div>
+    <div id="newBestWrap"></div>
+    <div class="res-stats">
+      <div class="res-stat"><div class="n" id="resCombo">0</div><div class="l">最大連</div></div>
+      <div class="res-stat"><div class="n" id="resAcc">0%</div><div class="l">的中率</div></div>
+      <div class="res-stat"><div class="n" id="resQ">0</div><div class="l">出題数</div></div>
+    </div>
+    <div class="gap"></div>
+    <button class="btn-primary" id="retryBtn">再戦する</button>
+    <div class="gap"></div>
+    <button class="text-link" id="toTitleBtn">◂ 表へ戻る</button>
+  </div>
+</section>
+
+<!-- ===== STUDY ===== -->
+<section class="screen" id="study">
+  <div class="study-head">
+    <div class="t serif">札を学ぶ</div>
+    <button class="icon-btn" id="studyBack">◂ 戻る</button>
+  </div>
+  <div class="study-scroll" id="studyScroll"></div>
+</section>
+
+<!-- ===== FX OVERLAYS ===== -->
+<div id="comboGlow"></div>
+<div id="flash"></div>
+<div id="levelup"><div class="lu-main serif" id="luMain">昇段</div><div class="lu-sub" id="luSub"></div><div class="lu-line"></div></div>
+
+<script>
+/* ============== DATA ============== */
+const ORGANS = [
+  {n:'肝',r:'かん',el:'木',c:'--moku',group:'zo',fns:[
+    {t:'疏泄を主る',d:'気機を調暢し、気・血・津液の流れと情志をのびやかに保つ'},
+    {t:'血を蔵す',d:'血液を貯蔵し、活動量に応じて循環血量を調節する'},
+    {t:'筋を主る',d:'全身の筋・腱を肝血で養い、なめらかな運動を司る'},
+    {t:'目に開竅する',d:'肝血が目を養い、視覚を保つ'},
+    {t:'魂を蔵す',d:'精神活動のうち「魂」を宿す'},
+  ]},
+  {n:'心',r:'しん',el:'火',c:'--ka',group:'zo',fns:[
+    {t:'血脈を主る',d:'心気の推動により血を脈中に巡らせ全身を養う'},
+    {t:'神を主る（神明を主る）',d:'精神・意識・思考など高次の生命活動を統括する'},
+    {t:'舌に開竅する',d:'味覚と発語をつかさどり、舌に心の状態が現れる'},
+    {t:'汗を主る',d:'汗は心の液（汗血同源）で、心の働きと深く関わる'},
+  ]},
+  {n:'脾',r:'ひ',el:'土',c:'--do',group:'zo',fns:[
+    {t:'運化を主る',d:'飲食物を消化吸収し、気血の源（後天の本）を作る'},
+    {t:'統血する',d:'血が脈外に漏れ出ないよう統制する'},
+    {t:'昇清を主る',d:'清らかな栄養分を上方へ持ち上げ全身へ届ける'},
+    {t:'肌肉・四肢を主る',d:'全身の筋肉を養い、四肢を充実させる'},
+    {t:'口に開竅する',d:'食欲や味の感覚に関わり、唇に状態が現れる'},
+  ]},
+  {n:'肺',r:'はい',el:'金',c:'--kin',group:'zo',fns:[
+    {t:'気を主り呼吸を司る',d:'清気を吸い濁気を吐き、宗気を生成して全身の気を統括する'},
+    {t:'宣発・粛降を主る',d:'気を上外へ広げ（宣発）、下方へ降ろす（粛降）'},
+    {t:'水道を通調する',d:'水分代謝の通り道を調節し、腎・膀胱へ水を送る'},
+    {t:'皮毛を主る',d:'衛気と津液を体表に巡らせ、皮膚・体毛を防衛する'},
+    {t:'鼻に開竅する',d:'嗅覚と呼吸の門戸となる'},
+  ]},
+  {n:'腎',r:'じん',el:'水',c:'--sui',group:'zo',fns:[
+    {t:'精を蔵す',d:'成長・発育・生殖の根本（先天の本）を貯える'},
+    {t:'水を主る',d:'体内の水液代謝を統括し、清濁を分けて尿を生む'},
+    {t:'納気を主る',d:'肺が吸い込んだ気を深く納め、呼吸を安定させる'},
+    {t:'骨を主り髄を生じる',d:'骨・歯を養い、髄（骨髄・脳髄）を満たす'},
+    {t:'耳・二陰に開竅する',d:'聴覚、および二便・生殖（二陰）に関わる'},
+  ]},
+  {n:'胆',r:'たん',el:'木',c:'--moku',group:'fu',fns:[
+    {t:'胆汁を貯蔵・排泄する',d:'肝の余気から成る胆汁を蓄え、消化のため腸へ送る'},
+    {t:'決断を主る',d:'物事の判断・決断という精神活動を司る'},
+  ]},
+  {n:'小腸',r:'しょうちょう',el:'火',c:'--ka',group:'fu',fns:[
+    {t:'受盛・化物する',d:'胃から送られた飲食物を受け入れ、さらに消化する'},
+    {t:'清濁を泌別する',d:'水穀を清（栄養・水分）と濁（不要物）に分ける'},
+  ]},
+  {n:'胃',r:'い',el:'土',c:'--do',group:'fu',fns:[
+    {t:'受納・腐熟する',d:'飲食物を受け入れ、消化（腐熟）して粥状にする'},
+    {t:'通降を主る',d:'消化した内容物を下方の小腸へ降ろす（降濁）'},
+  ]},
+  {n:'大腸',r:'だいちょう',el:'金',c:'--kin',group:'fu',fns:[
+    {t:'糟粕を伝導する',d:'不要となった残渣を糞便とし、下方へ送り排泄する'},
+    {t:'津を主る',d:'残渣から水分を再吸収する（主津）'},
+  ]},
+  {n:'膀胱',r:'ぼうこう',el:'水',c:'--sui',group:'fu',fns:[
+    {t:'尿を貯蔵・排泄する',d:'腎の気化で生じた尿（津液の余り）を蓄え、体外へ出す'},
+    {t:'気化を主る',d:'腎陽の気化作用を受けて尿を生成・排出する'},
+  ]},
+  {n:'三焦',r:'さんしょう',el:'火',c:'--gold',group:'fu',fns:[
+    {t:'気・水液の通路',d:'全身の気と水液が通行する道（決瀆の官）となる'},
+    {t:'気化を主る',d:'全身の気化作用を統括し、水液代謝を巡らせる'},
+  ]},
+];
+
+/* ============== STATE ============== */
+let mode='zo';
+let state={};
+let timerRAF=null, timerEnd=0, timerDur=0, timedOut=false;
+let ac=null;
+const $=id=>document.getElementById(id);
+
+/* ============== SOUND ============== */
+function ensureAC(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(freq,dur,type='sine',vol=.18,delay=0,slide=0){
+  if(!ac)return;const t=ac.currentTime+delay;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+/* ノイズ（紙のめくれ・打撃音用） */
+let noiseBuf=null;
+function getNoise(){
+  if(!ac)return null;
+  if(!noiseBuf){const len=(ac.sampleRate*0.5)|0;noiseBuf=ac.createBuffer(1,len,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}
+  return noiseBuf;
+}
+function noise(dur,vol,freq,delay=0,slideTo=0,type='bandpass'){
+  if(!ac)return;const t=ac.currentTime+delay;
+  const src=ac.createBufferSource();src.buffer=getNoise();
+  const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,t);f.Q.value=.8;
+  if(slideTo)f.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+dur+.02);
+}
+const R=n=>Math.pow(2,n/12); // 半音→周波数比
+const sfxFlip=()=>{noise(.15,.09,1500,0,520);tone(560,.05,'sine',.05,.02);}; // 紙が翻る音
+const sfxRight=c=>{
+  const base=523.25; // C5
+  tone(base,.12,'triangle',.18);
+  tone(base*R(4),.14,'sine',.13,.04);
+  tone(base*R(7),.16,'sine',.12,.08);
+  if(c>=3)tone(base*R(12),.2,'sine',.11,.12);
+  if(c>=6)tone(base*R(16),.22,'sine',.09,.16);
+  if(c>0&&c%5===0){tone(base*R(19),.3,'sine',.12,.2);tone(base*R(24),.34,'triangle',.08,.26);} // 5連ごとの煌めき
+};
+const sfxWrong=()=>{tone(180,.25,'sawtooth',.15,0,-90);tone(110,.32,'square',.09,.02);noise(.18,.11,300,0,130,'lowpass');};
+const sfxLevel=()=>{const b=523.25;[0,4,7,12,16].forEach((n,i)=>tone(b*R(n),.24,'triangle',.13,i*.06));};
+const sfxOver=()=>{[392,330,262,196].forEach((f,i)=>tone(f,.42,'triangle',.16,i*.14,-18));noise(.5,.06,220,0,90,'lowpass');};
+const sfxClick=()=>tone(660,.05,'sine',.1);
+const sfxSelect=()=>{tone(720,.04,'sine',.07);};
+
+/* ============== HELPERS ============== */
+const pool=()=> mode==='all'?ORGANS : ORGANS.filter(o=>o.group===mode);
+const sample=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);};
+const pick=arr=>arr[Math.random()*arr.length|0];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+
+/* ============== TITLE ============== */
+function loadBest(){
+  const r=localStorage.getItem('zofu_rank_'+mode)||'—';
+  const s=+(localStorage.getItem('zofu_score_'+mode)||0);
+  $('bestRank').textContent=r;$('bestScore').textContent=s;
+}
+const MODE_CAP={zo:'肝・心・脾・肺・腎の生理作用',fu:'胆・小腸・胃・大腸・膀胱・三焦の生理作用',all:'五臓と六腑、全十一臓腑から出題'};
+document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');mode=b.dataset.mode;$('modeCap').textContent=MODE_CAP[mode];loadBest();ensureAC();sfxClick();
+}));
+$('startBtn').addEventListener('click',()=>{ensureAC();startGame();});
+$('retryBtn').addEventListener('click',()=>{ensureAC();startGame();});
+$('toTitleBtn').addEventListener('click',()=>{loadBest();show('title');});
+$('studyBtn').addEventListener('click',()=>{buildStudy();show('study');});
+$('studyBack').addEventListener('click',()=>show('title'));
+
+/* ============== GAME ============== */
+function startGame(){
+  state={score:0,combo:0,maxCombo:0,correct:0,total:0,lives:3,level:1,locked:false};
+  $('score').textContent='0';
+  $('combo').innerHTML='0<span class="ren">連</span>';$('combo').classList.remove('hot');
+  $('hearts').innerHTML='❤❤❤';
+  $('lvlPill').textContent='第一段';
+  show('game');
+  nextQuestion();
+}
+
+function levelName(l){return ['','第一段','第二段','第三段','第四段','免許皆伝'][Math.min(l,5)];}
+
+
+function startTimer(){
+  cancelAnimationFrame(timerRAF);timedOut=false;
+  timerDur=Math.max(4500,9000-(state.level-1)*1100);
+  timerEnd=performance.now()+timerDur;
+  const bar=$('timerBar');bar.classList.remove('danger');
+  const tick=now=>{
+    const left=timerEnd-now;const frac=Math.max(0,left/timerDur);
+    bar.style.transform=`scaleX(${frac})`;
+    if(frac<0.28)bar.classList.add('danger');
+    if(left<=0){timedOut=true;timeUp();return;}
+    timerRAF=requestAnimationFrame(tick);
+  };
+  timerRAF=requestAnimationFrame(tick);
+}
+
+function timeUp(){
+  if(state.locked)return;
+  state.locked=true;cancelAnimationFrame(timerRAF);
+  // reveal correct
+  const card=$('card');card.classList.add('wrong');
+  resolveWrong(null,true);
+}
+
+function answer(btn,ok,info){
+  if(state.locked)return;
+  state.locked=true;cancelAnimationFrame(timerRAF);
+  sfxSelect();
+  $('choices').classList.add('lock');
+  state.total++;
+  const left=Math.max(0,timerEnd-performance.now());
+  if(ok){
+    btn.classList.add('correct');
+    state.correct++;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);
+    const mult=1+Math.min(4,Math.floor(state.combo/3))*0.5;     // 1 →1.5→2…→3
+    const timeBonus=Math.round(left/timerDur*60);
+    const gain=Math.round((100+timeBonus)*mult);
+    state.score+=gain;
+    sfxRight(state.combo);
+    flashCombo();popScore(btn,'+'+gain, mult>=2);
+    $('card').classList.add('glow');
+    flash('ok');
+    const r=btn.getBoundingClientRect();
+    burst(r.left+r.width/2, r.top+r.height/2, ['#e3c869','#c9a227','#f6eed8'], mult>=2?20:13);
+    bumpLevel();
+    updateHUD();
+    revealBanner(true,info);
+  }else{
+    state.combo=0;updateCombo();
+    if(btn)btn.classList.add('bad');
+    $('card').classList.add('wrong');
+    resolveWrong(info,false);
+  }
+  setTimeout(()=>{ $('card').classList.remove('wrong'); }, 420);
+  setTimeout(nextQuestion, ok?1150:1900);
+}
+
+function resolveWrong(info,isTimeout){
+  state.combo=0;updateCombo();
+  sfxWrong();
+  flash('ng');
+  state.lives--;
+  updateHUD();
+  const hp=$('hearts');hp.classList.remove('shake');void hp.offsetWidth;hp.classList.add('shake');
+  // highlight correct choice
+  const btns=[...$('choices').children];
+  if(info){
+    if(info.type==='organ'){
+      btns.forEach(b=>{ if(b.textContent.includes(info.org.n))b.classList.add('correct'); else b.classList.add('dim'); });
+    }else{
+      btns.forEach(b=>{ if(b.textContent===info.fn.t)b.classList.add('correct'); else b.classList.add('dim'); });
+    }
+  }else{
+    btns.forEach(b=>b.classList.add('dim'));
+  }
+  revealBanner(false,info,isTimeout);
+  if(state.lives<=0){ setTimeout(endGame, 1850); cancelTimeout=true; }
+}
+let cancelTimeout=false;
+
+function revealBanner(ok,info,isTimeout){
+  const rv=$('reveal');
+  // find the relevant organ/fn for explanation
+  let org,fn;
+  if(info){org=info.org;fn=info.fn;}
+  else{ // timeout path: pull from current card text — reconstruct via last question stored
+    org=lastQ.org;fn=lastQ.fn;
+  }
+  const verdict = ok?'<span class="verdict ok serif">的中</span>'
+                   :(isTimeout?'<span class="verdict ng serif">刻限</span>':'<span class="verdict ng serif">不覚</span>');
+  rv.innerHTML=`${verdict}<b>${org.n}</b> ＝ ${fn.t}<br><span style="font-size:12.5px;opacity:.8">${fn.d}</span>`;
+  rv.classList.add('show');
+}
+
+/* store last question for timeout reveal */
+let lastQ={};
+
+function updateHUD(){
+  $('score').textContent=state.score;
+  let h='';for(let i=0;i<3;i++)h+= i<state.lives?'❤':'<span class="lost">❤</span>';
+  $('hearts').innerHTML=h;
+  updateCombo();
+}
+function updateCombo(){
+  const c=$('combo');c.innerHTML=state.combo+'<span class="ren">連</span>';
+  c.classList.toggle('hot',state.combo>=3);
+  const g=$('comboGlow');
+  g.style.opacity = state.combo>=3 ? Math.min(.85,(state.combo-2)/9) : 0;
+}
+function flashCombo(){const c=$('combo');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
+function popScore(btn,txt,big){
+  const r=btn.getBoundingClientRect();
+  const el=document.createElement('div');el.className='pop-score go'+(big?' big':'');el.textContent=txt;
+  el.style.left=(r.left+r.width/2-24)+'px';el.style.top=(r.top-10)+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1000);
+}
+/* ===== 演出ヘルパー ===== */
+const FLASH_COL={ok:'77,165,124',ng:'179,54,42',lvl:'201,162,39'};
+function flash(type){
+  const f=$('flash');const c=FLASH_COL[type]||FLASH_COL.ok;
+  f.style.background=`radial-gradient(125% 92% at 50% 50%, rgba(${c},0) 45%, rgba(${c},.5) 100%)`;
+  f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+}
+function burst(x,y,colors,count){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');p.className='particle';
+    const s=3+Math.random()*5,col=colors[i%colors.length];
+    p.style.width=p.style.height=s+'px';p.style.background=col;p.style.boxShadow='0 0 7px '+col;
+    document.body.appendChild(p);
+    const ang=Math.random()*Math.PI*2,dist=34+Math.random()*78;
+    const dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist-28;
+    p.animate(
+      [{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1},
+       {transform:`translate(${x+dx}px,${y+dy}px) scale(.25)`,opacity:0}],
+      {duration:620+Math.random()*340,easing:'cubic-bezier(.2,.7,.3,1)'}
+    );
+    setTimeout(()=>p.remove(),1000);
+  }
+}
+function showLevelUp(name){
+  const lu=$('levelup');
+  $('luMain').textContent=name;
+  $('luSub').textContent= name==='免許皆伝' ? '皆 伝' : '昇 段';
+  lu.classList.remove('go');void lu.offsetWidth;lu.classList.add('go');
+}
+function bumpLevel(){
+  const newLevel=Math.min(5,1+Math.floor(state.correct/5));
+  if(newLevel!==state.level){
+    state.level=newLevel;$('lvlPill').textContent=levelName(newLevel);
+    sfxLevel();
+    showLevelUp(levelName(newLevel));
+    flash('lvl');
+    burst(innerWidth/2, innerHeight*0.42, ['#e3c869','#c9a227','#f6eed8','#ffffff'], 28);
+  }
+}
+
+/* 出題内容を組み立てる：作用→臓腑（65%）または 臓腑→作用（35%）。lastQ に正解を記録 */
+function buildQuestion(){
+  const P=pool();
+  const dirFn=Math.random()<0.35;
+  const card=$('card'),choices=$('choices');
+  choices.className='choices';choices.innerHTML='';
+  const org=pick(P);const fn=pick(org.fns);
+  lastQ={org,fn};
+  if(!dirFn){
+    const distract=sample(P.filter(o=>o.n!==org.n),3);
+    const opts=sample([org,...distract],4);
+    $('qkind').textContent='この生理作用は、どの臓腑か';
+    card.innerHTML=`<span class="corner tl serif">作用</span><span class="corner br serif">臓腑を選べ</span>
+      <div class="fn-text">「${fn.t}」</div><div class="ask">— その担い手を一つ —</div>`;
+    opts.forEach(o=>{
+      const b=document.createElement('button');b.className='choice enter';
+      b.innerHTML=`<span class="el" style="background:var(${o.c})"></span>${o.n}`;
+      b.addEventListener('click',()=>answer(b,o.n===org.n,{type:'organ',org,fn}));
+      choices.appendChild(b);
+    });
+  }else{
+    const otherFns=[];
+    P.filter(o=>o.n!==org.n).forEach(o=>o.fns.forEach(f=>otherFns.push(f.t)));
+    const distract=sample([...new Set(otherFns)].filter(t=>!org.fns.some(f=>f.t===t)),3);
+    const opts=sample([fn.t,...distract],4);
+    $('qkind').textContent='この臓腑の生理作用はどれか';
+    card.innerHTML=`<span class="corner tl serif">臓腑</span><span class="corner br serif">作用を選べ</span>
+      <div class="organ-big serif" style="color:var(${org.c})">${org.n}</div>
+      <div class="organ-read">${org.r}（${org.el}）</div><div class="ask">— その生理作用を一つ —</div>`;
+    opts.forEach(o=>{
+      const b=document.createElement('button');b.className='choice enter';b.style.fontSize='14.5px';b.textContent=o;
+      b.addEventListener('click',()=>answer(b,o===fn.t,{type:'fn',org,fn}));
+      choices.appendChild(b);
+    });
+  }
+}
+
+/* 札をめくって次の問題へ：フリップの端（見えない瞬間）で内容を差し替える */
+function nextQuestion(){
+  state.locked=true;cancelTimeout=false;
+  $('reveal').className='reveal';$('reveal').innerHTML='';
+  $('choices').classList.remove('lock');
+  const card=$('card');
+  card.classList.remove('flip-in','glow','wrong');
+  card.classList.add('flip-out');
+  sfxFlip();
+  setTimeout(()=>{
+    buildQuestion();
+    card.classList.remove('flip-out');
+    void card.offsetWidth;
+    card.classList.add('flip-in');
+    state.locked=false;
+    startTimer();
+  },200);
+}
+
+/* ============== RESULT ============== */
+function rankFor(score){
+  if(score>=2600)return{r:'神',t:'臓腑を極めし者'};
+  if(score>=1900)return{r:'S',t:'達人鍼灸師'};
+  if(score>=1300)return{r:'A',t:'熟練の臨床家'};
+  if(score>=800) return{r:'B',t:'一人前の学徒'};
+  if(score>=400) return{r:'C',t:'見習い鍼灸生'};
+  return{r:'D',t:'入門したての初学者'};
+}
+function endGame(){
+  cancelAnimationFrame(timerRAF);
+  $('comboGlow').style.opacity=0;
+  sfxOver();
+  const {r,t}=rankFor(state.score);
+  $('resRank').textContent=r;$('resTitle').textContent=t;
+  $('resScore').textContent=state.score;
+  $('resCombo').textContent=state.maxCombo;
+  $('resAcc').textContent=(state.total?Math.round(state.correct/state.total*100):0)+'%';
+  $('resQ').textContent=state.total;
+  const bestS=+(localStorage.getItem('zofu_score_'+mode)||0);
+  let nb='';
+  if(state.score>bestS){
+    localStorage.setItem('zofu_score_'+mode,state.score);
+    localStorage.setItem('zofu_rank_'+mode,r);
+    nb='<span class="new-best">★ 自己最高記録 更新 ★</span>';
+    tone(659,.14,'triangle',.18,.5);tone(880,.16,'sine',.14,.59);tone(1318,.22,'sine',.12,.68);
+    setTimeout(()=>burst(innerWidth/2, innerHeight*0.38, ['#e3c869','#c9a227','#f6eed8','#ffffff'], 34), 480);
+  }
+  show('result');
+}
+
+/* ============== STUDY ============== */
+function buildStudy(){
+  const wrap=$('studyScroll');wrap.innerHTML='';
+  const groups=[['五臓','zo'],['六腑','fu']];
+  groups.forEach(([label,g])=>{
+    const head=document.createElement('div');
+    head.style.cssText='font-family:Shippori Mincho,serif;font-size:13px;letter-spacing:.3em;color:rgba(243,236,220,.5);margin:6px 2px 10px';
+    head.textContent='— '+label+' —';wrap.appendChild(head);
+    ORGANS.filter(o=>o.group===g).forEach(o=>{
+      const blk=document.createElement('div');blk.className='org-block';
+      blk.style.borderLeftColor=`var(${o.c})`;
+      let li=o.fns.map(f=>`<li><b>${f.t}</b><span>${f.d}</span></li>`).join('');
+      blk.innerHTML=`<div class="oh"><div class="on serif" style="color:var(${o.c})">${o.n}</div>
+        <div class="ord">${o.r}</div><div class="oe">${o.el}</div></div><ul>${li}</ul>`;
+      wrap.appendChild(blk);
+    });
+  });
+}
+
+loadBest();
+</script>
+</body>
+</html>
